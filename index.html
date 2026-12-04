@@ -1,0 +1,1932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090c0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hockey Dev">
+<title>Hockey Development</title>
+<style>
+:root{
+  --bg:#090c0a;
+  --panel:#121914;
+  --panel2:#18221b;
+  --line:#29352c;
+  --green:#a5ff36;
+  --green-dim:#78d91c;
+  --muted:#9aa79b;
+  --white:#f4f8f2;
+  --red:#ff6b6b;
+  --amber:#ffd166;
+  --blue:#4cc9f0;
+  --purple:#b5838d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at top,#17251a 0,#090c0a 58%);
+  color:var(--white);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+.app{
+  max-width:740px;
+  margin:auto;
+  padding:calc(12px + env(safe-area-inset-top)) 16px calc(94px + env(safe-area-inset-bottom));
+}
+header{
+  padding:14px 2px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:43px;height:43px;border-radius:13px;
+  background:var(--green);color:#0a1008;
+  display:grid;place-items:center;
+  font-weight:950;font-size:19px;letter-spacing:-0.5px;
+  box-shadow:0 0 24px #a5ff3633;
+  flex-shrink:0;
+}
+h1{font-size:20px;margin:0;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:11px;margin-top:3px;letter-spacing:.3px}
+.header-right{display:flex;align-items:center;gap:8px}
+.date{font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+.timer-trigger{
+  background:#18241b;border:1px solid #3c5633;color:var(--green);
+  border-radius:11px;padding:8px 11px;font-size:12px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;gap:5px;
+}
+.timer-trigger:active{transform:scale(.97)}
+
+h2{font-size:19px;margin:4px 0 14px;letter-spacing:-.3px}
+h3{font-size:14px;margin:0 0 10px}
+.panel{
+  background:linear-gradient(145deg,#172019,#111713);
+  border:1px solid var(--line);
+  border-radius:19px;
+  padding:17px;
+  margin:12px 0;
+  box-shadow:0 10px 30px #0004;
+}
+.hero{
+  background:linear-gradient(125deg,#1d2e1f,#111812 75%);
+  border-color:#3c5633;
+  position:relative;
+  overflow:hidden;
+}
+.hero:after{
+  content:"";position:absolute;width:180px;height:180px;
+  border:1px solid #a5ff3620;border-radius:50%;
+  right:-75px;top:-80px;
+  box-shadow:0 0 0 22px #a5ff3608,0 0 0 45px #a5ff3606;
+  pointer-events:none;
+}
+.eyebrow{
+  font-size:10px;letter-spacing:1.4px;color:var(--green);
+  font-weight:800;text-transform:uppercase;
+}
+.hero h2{font-size:23px;margin:7px 0}
+.hero p{color:#b8c4b8;font-size:13px;line-height:1.5;margin:0;max-width:92%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.big{font-size:28px;font-weight:850;letter-spacing:-1px}
+
+/* Category Sub-Nav Pills */
+.cat-bar{
+  display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.cat-bar::-webkit-scrollbar{display:none}
+.cat-pill{
+  background:#121914;border:1px solid var(--line);color:var(--muted);
+  border-radius:20px;padding:8px 13px;font-size:12px;font-weight:750;
+  white-space:nowrap;cursor:pointer;transition:all .15s;
+}
+.cat-pill.active{
+  background:#223424;border-color:var(--green);color:var(--green);
+}
+.sub-view{display:none}
+.sub-view.active{display:block}
+
+/* Stats Grid */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.stats-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat{
+  background:#0d130f;border:1px solid var(--line);
+  padding:12px 10px;border-radius:14px;
+}
+.stat .big{font-size:23px}
+.stat label{display:block;color:var(--muted);font-size:10px;margin-top:3px;letter-spacing:.3px}
+
+/* Progress Bar */
+.progress{height:8px;background:#29332b;border-radius:10px;overflow:hidden;margin:12px 0 6px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--green-dim),var(--green));border-radius:10px;transition:width .25s}
+
+/* Buttons */
+.btn{
+  border:0;border-radius:12px;padding:11px 14px;font-weight:800;
+  background:var(--green);color:#0a1008;font-size:13px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:#243027;color:var(--white);border:1px solid #3b4b3e}
+.btn.ghost{background:transparent;color:var(--green);border:1px solid #48623d}
+.btn.danger{background:#2d1616;color:var(--red);border:1px solid #592828}
+.btn.sm{padding:7px 10px;font-size:11px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Tasks & Checklists */
+.task{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 0;border-bottom:1px solid #263129;
+}
+.task:last-child{border:0}
+.check{
+  appearance:none;width:22px;height:22px;flex:0 0 22px;
+  border:1.5px solid #667366;border-radius:7px;margin:1px 0 0;
+  cursor:pointer;background:#0d130f;
+}
+.check:checked{background:var(--green);border-color:var(--green)}
+.check:checked:after{
+  content:"✓";display:block;color:#0b1009;
+  font-weight:950;text-align:center;line-height:20px;
+}
+.task strong{font-size:13px;line-height:1.35}
+.task p{margin:4px 0 0;color:var(--muted);font-size:11.5px;line-height:1.45}
+
+/* Category Tags / Badges */
+.pill{
+  display:inline-block;border-radius:20px;background:#243326;
+  color:var(--green);padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.3px;
+}
+.tag{
+  display:inline-block;border-radius:6px;padding:2px 6px;
+  font-size:9.5px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;margin-left:6px;vertical-align:middle;
+}
+.tag-ice{background:#152c38;color:var(--blue);border:1px solid #234c61}
+.tag-strength{background:#233319;color:var(--green);border:1px solid #3b5729}
+.tag-skill{background:#332a15;color:var(--amber);border:1px solid #594922}
+.tag-recovery{background:#2d1f2d;color:#e0aaff;border:1px solid #4d334d}
+
+/* Day Picker */
+.daylist{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}
+.day{
+  background:#101711;border:1px solid var(--line);border-radius:11px;
+  padding:9px 2px;text-align:center;color:var(--muted);font-size:10px;cursor:pointer;
+}
+.day b{display:block;color:var(--white);font-size:13px;margin-bottom:4px}
+.day.selected{border-color:var(--green);background:#1b2a1b}
+.day.done b:after{content:" ✓";color:var(--green)}
+
+/* Accordions & Cards */
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0;padding-top:4px}
+summary{cursor:pointer;font-size:13px;font-weight:750;line-height:1.4}
+details p{color:var(--muted);font-size:12px;line-height:1.55;margin:8px 0 0}
+
+.lib-card{
+  background:#0e1510;border:1px solid var(--line);border-radius:14px;
+  padding:13px;margin-bottom:10px;
+}
+.lib-card h4{margin:0 0 5px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lib-card p{margin:0 0 9px;color:var(--muted);font-size:12px;line-height:1.45}
+.lib-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+
+/* Inputs & Forms */
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;background:#0b110d;color:var(--white);
+  border:1px solid #3b4b3e;border-radius:11px;padding:11px 12px;
+  font:inherit;font-size:14px;outline:none;margin-top:5px;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.goal{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.goal:last-child{border:0}
+.goal span{flex:1;font-size:13px;line-height:1.4}
+.empty{color:var(--muted);font-size:13px;line-height:1.5;padding:10px 0}
+.notice{
+  background:#1b251c;border:1px solid #3c5138;border-radius:13px;
+  padding:12px;color:#c4d0c3;font-size:11.5px;line-height:1.5;margin:12px 0;
+}
+
+/* Hydration Glasses */
+.water-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.glass{
+  width:32px;height:36px;border-radius:8px;border:1px solid #384e3d;
+  background:#0d140f;color:var(--muted);display:grid;place-items:center;
+  font-size:14px;cursor:pointer;transition:all .15s;
+}
+.glass.filled{background:#183329;border-color:var(--blue);color:var(--blue);box-shadow:0 0 10px #4cc9f022}
+
+/* Badges Grid */
+.badge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+.badge-card{
+  background:#0d130f;border:1px solid var(--line);border-radius:13px;
+  padding:12px;opacity:.5;transition:all .2s;
+}
+.badge-card.unlocked{opacity:1;border-color:#4b6e3c;background:linear-gradient(145deg,#162417,#0e1410)}
+.badge-icon{font-size:20px;margin-bottom:4px}
+.badge-title{font-size:12px;font-weight:800;color:var(--white)}
+.badge-desc{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+
+/* Bottom Navigation */
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#0d120ff2;backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  padding:7px 4px calc(7px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;z-index:20;
+}
+.navinner{width:min(740px,100%);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.navbtn{
+  background:transparent;border:0;color:#8d9b8f;
+  font-size:9px;font-weight:700;padding:6px 1px;border-radius:10px;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.navbtn span{display:block;font-size:16px;margin-bottom:2px}
+.navbtn.active{background:#1c2a1e;color:var(--green)}
+.view{display:none}
+.view.active{display:block}
+footer{color:#718073;text-align:center;font-size:10px;padding:18px 0;letter-spacing:.5px}
+
+/* Modal & Toast */
+.modal-backdrop{
+  position:fixed;inset:0;background:#000000b8;backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:50;
+}
+.modal-backdrop.open{display:flex}
+.modal-card{
+  background:linear-gradient(145deg,#18231a,#101612);border:1px solid #3c5633;
+  border-radius:20px;padding:20px;width:min(400px,100%);box-shadow:0 20px 50px #0008;
+}
+.timer-clock{
+  font-size:52px;font-weight:900;text-align:center;letter-spacing:-2px;
+  color:var(--green);margin:12px 0;font-variant-numeric:tabular-nums;
+}
+.toast{
+  position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1f3121;border:1px solid var(--green);color:var(--white);
+  padding:9px 15px;border-radius:20px;font-size:12px;font-weight:700;
+  opacity:0;pointer-events:none;transition:all .2s;z-index:60;white-space:nowrap;
+  box-shadow:0 8px 24px #0006;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:420px){
+  .stats-4{grid-template-columns:repeat(2,1fr)}
+  .badge-grid{grid-template-columns:1fr}
+  .navbtn{font-size:8px;padding:6px 0}
+  .navbtn span{font-size:15px}
+}
+@media print{
+  nav,.btn,.cat-bar,.timer-trigger,.modal-backdrop,.toast{display:none!important}
+  body{background:#fff;color:#111}
+  .panel{break-inside:avoid;background:#fff;color:#111;border:1px solid #aaa;box-shadow:none}
+  .muted,.small{color:#444!important}
+  .view{display:block!important}
+}
+@media(min-width:600px){
+  .app{padding-left:22px;padding-right:22px}
+  .hero h2{font-size:27px}
+}
+</style>
+</head>
+<body>
+<div id="toast" class="toast">Saved</div>
+
+<!-- Interval & Rest Timer Modal -->
+<div id="timerModal" class="modal-backdrop" onclick="if(event.target===this)toggleTimerModal(false)">
+  <div class="modal-card">
+    <div class="row">
+      <div>
+        <div class="eyebrow">Workout & Skill Timer</div>
+        <h3 id="timerLabel" style="margin:3px 0 0">45s Rest / Drill</h3>
+      </div>
+      <button class="btn secondary sm" onclick="toggleTimerModal(false)">✕</button>
+    </div>
+    <div class="timer-clock" id="timerClock">00:45</div>
+    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn secondary sm" onclick="setTimerPreset(30,'30s Plank / Carry')">30s</button>
+      <button class="btn secondary sm" onclick="setTimerPreset(45,'45s Rest / Stretch')">45s</button>
+      <button class="btn secondary sm" onclick="setTimerPreset(60,'60s Stickhandling')">1:00</button>
+      <button class="btn secondary sm" onclick="setTimerPreset(90,'90s Strength Rest')">1:30</button>
+    </div>
+    <div class="row" style="justify-content:center;gap:10px">
+      <button class="btn" id="timerStartBtn" onclick="toggleTimerRun()" style="min-width:110px">Start</button>
+      <button class="btn secondary" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">HD</div>
+      <div>
+        <h1>Hockey Development</h1>
+        <div class="sub">BUILD YOUR GAME. ONE DAY AT A TIME.</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="timer-trigger" onclick="toggleTimerModal(true)" title="Rest & Drill Timer">⏱ Timer</button>
+      <div class="date" id="todayLabel"></div>
+    </div>
+  </header>
+
+  <!-- ==================== 1. TODAY (DASHBOARD) ==================== -->
+  <section id="dashboard" class="view active">
+    <div class="panel hero">
+      <div class="eyebrow">Today's mission</div>
+      <h2 id="heroTitle">Get better today.</h2>
+      <p id="heroDesc">Small, consistent work adds up. Complete today's planned session and recover well.</p>
+      <div style="margin-top:16px" class="row">
+        <span class="pill" id="heroType">TRAINING DAY</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn secondary sm" onclick="go('more','more-readiness')">Check-in</button>
+          <button class="btn sm" onclick="go('plan')">Full plan →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category 1: Weekly Consistency Metrics -->
+    <div class="stats">
+      <div class="stat"><div class="big" id="weekCount">0/7</div><label>THIS WEEK</label></div>
+      <div class="stat"><div class="big" id="streakCount">0</div><label>DAY STREAK</label></div>
+      <div class="stat"><div class="big" id="historyCount">0</div><label>SESSIONS LOGGED</label></div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <h3 style="margin:0">Weekly consistency</h3>
+        <span class="small muted" id="weekPercent">0%</span>
+      </div>
+      <div class="progress"><div class="bar" id="weekBar"></div></div>
+      <div class="small muted">Target: complete the planned activity—don't stack extra hard workouts on top of team ice.</div>
+    </div>
+
+    <!-- Category 2: Today's Action Checklist -->
+    <div class="panel">
+      <div class="row">
+        <div>
+          <div class="eyebrow">Today's checklist</div>
+          <h3 id="todayWorkTitle" style="margin:5px 0 0">Loading…</h3>
+        </div>
+        <span class="pill" id="todayStatus">NOT STARTED</span>
+      </div>
+      <div id="todayTasks" style="margin-top:6px"></div>
+
+      <!-- Quick Add Task for Today -->
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:7px">
+        <input id="quickTodayInput" type="text" placeholder="Quick add task for today (e.g. 10m puck handling)..." style="margin:0;padding:9px 11px;font-size:13px">
+        <button class="btn secondary sm" onclick="quickAddToday()">+ Add</button>
+      </div>
+
+      <div style="margin-top:14px" class="row">
+        <span class="small muted" id="taskProgress">0 of 0 completed</span>
+        <button class="btn" id="completeBtn" onclick="completeDay()">Complete day</button>
+      </div>
+    </div>
+
+    <!-- Category 3: Daily Readiness & Hydration Snapshot -->
+    <div class="panel">
+      <div class="row">
+        <div>
+          <div class="eyebrow">Readiness & Fueling</div>
+          <h3 style="margin:4px 0 0">Daily Hydration & Recovery</h3>
+        </div>
+        <span class="pill" id="hydrationLabel">0 / 8 GLASSES</span>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">Tap glasses as you drink water today. Staying hydrated improves skating energy and focus.</p>
+      <div class="water-row" id="waterGlasses"></div>
+      <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <span class="small muted" id="todayWellnessBadge">Readiness: Not checked in yet today</span>
+        <button class="btn ghost sm" onclick="go('more','more-readiness')">Log Sleep/Energy →</button>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Train smart (U14 / 13yo Protocol):</strong> Focus on clean technique, coach supervision for weights, plenty of food and 8–10 hours of sleep, and active recovery. Stop immediately if you feel sharp joint or back pain.
+    </div>
+  </section>
+
+  <!-- ==================== 2. PLAN & OFF-ICE ==================== -->
+  <section id="plan" class="view">
+    <div class="eyebrow">Structured weekly schedule & off-ice</div>
+    <h2>Training Plan</h2>
+
+    <div class="cat-bar">
+      <button class="cat-pill active" data-sub="plan-schedule" onclick="goSub('plan','plan-schedule')">📅 Weekly Schedule</button>
+      <button class="cat-pill" data-sub="plan-office" onclick="goSub('plan','plan-office')">💪 Off-Ice Exercises</button>
+      <button class="cat-pill" data-sub="plan-mobility" onclick="goSub('plan','plan-mobility')">🧘 Warmup & Mobility</button>
+    </div>
+
+    <!-- Sub-View 1: Weekly Schedule -->
+    <div id="plan-schedule" class="sub-view active">
+      <div class="daylist" id="dayPicker"></div>
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow" id="planDayLabel">MONDAY</div>
+            <h3 id="planTitle" style="font-size:18px;margin:5px 0">Team Practice</h3>
+          </div>
+          <span class="pill" id="planTag">TEAM</span>
+        </div>
+        <p class="small muted" id="planDesc"></p>
+        <div id="planTasks"></div>
+
+        <!-- Categorized Custom Exercise Adder -->
+        <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;">
+          <div class="eyebrow" style="margin-bottom:6px">➕ Add Custom Exercise / Drill to <span id="addDayName">Day</span></div>
+          <div class="grid2" style="margin-top:4px">
+            <input id="customTitleInput" type="text" placeholder="Exercise or drill name" style="margin:0">
+            <select id="customCatInput" style="margin:0">
+              <option value="strength">Strength / Bodyweight</option>
+              <option value="skill">Stickhandling / Shooting</option>
+              <option value="ice">On-Ice / Skating</option>
+              <option value="recovery">Mobility / Recovery</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="customDescInput" type="text" placeholder="Sets, reps, duration, or coaching cue..." style="margin:0;flex:1">
+            <button class="btn secondary" onclick="addCustomTask()">Add</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+          <span class="small muted" id="planStatus">Not logged</span>
+          <button class="btn" onclick="completeSelectedDay()">Log this day ✓</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Day-Specific Technique Guide</h3>
+        <div id="exerciseGuide"></div>
+      </div>
+    </div>
+
+    <!-- Sub-View 2: Off-Ice Exercise Library -->
+    <div id="plan-office" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Age-appropriate strength & athleticism</div>
+            <h3 style="margin:4px 0 0">Off-Ice Exercise Library</h3>
+          </div>
+          <select id="officeCatFilter" onchange="renderLibraries()" style="width:auto;margin:0;padding:7px 10px;font-size:12px">
+            <option value="all">All Categories</option>
+            <option value="Lower Body & Skating Power">Lower Body & Power</option>
+            <option value="Upper Body & Shooting">Upper Body & Shooting</option>
+            <option value="Core & Anti-Rotation">Core & Anti-Rotation</option>
+            <option value="Agility & Balance">Agility & Balance</option>
+          </select>
+        </div>
+        <p class="small muted" style="margin:8px 0 12px">Tap <strong>+ Add to Day</strong> to insert any exercise directly into <strong id="officeTargetDay">Monday</strong>'s workout plan.</p>
+        <div id="officeLibraryList"></div>
+      </div>
+    </div>
+
+    <!-- Sub-View 3: Warmup & Mobility -->
+    <div id="plan-mobility" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Injury prevention & hip health</div>
+            <h3 style="margin:4px 0 0">Hockey Warmup & Mobility Routines</h3>
+          </div>
+          <button class="btn sm" onclick="setTimerPreset(45,'Mobility Stretch');toggleTimerModal(true)">⏱ 45s Timer</button>
+        </div>
+        <p class="small muted" style="margin:6px 0 12px">Hockey players need mobile hips, thoracic spine rotation, and strong ankles to protect knees and lower backs.</p>
+        <div id="mobilityLibraryList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. GAMES HUB ==================== -->
+  <section id="games" class="view">
+    <div class="eyebrow">Matchday stats, preparation & film</div>
+    <h2>Games Hub</h2>
+
+    <div class="stats-4">
+      <div class="stat"><div class="big" id="gamesTabCount">0</div><label>GAMES</label></div>
+      <div class="stat"><div class="big" id="totalGoals">0</div><label>GOALS</label></div>
+      <div class="stat"><div class="big" id="totalAssists">0</div><label>ASSISTS</label></div>
+      <div class="stat"><div class="big" id="totalPoints">0</div><label>POINTS</label></div>
+    </div>
+
+    <div class="cat-bar">
+      <button class="cat-pill active" data-sub="games-log" onclick="goSub('games','games-log')">🥅 Log & Stats</button>
+      <button class="cat-pill" data-sub="games-prep" onclick="goSub('games','games-prep')">🥗 Game Day Prep & Fuel</button>
+      <button class="cat-pill" data-sub="games-iq" onclick="goSub('games','games-iq')">🧠 Hockey IQ & Game Film</button>
+    </div>
+
+    <!-- Sub-View 1: Game Log & Season Stats -->
+    <div id="games-log" class="sub-view active">
+      <div class="panel">
+        <div class="row">
+          <h3 style="margin:0">Log a game</h3>
+          <span class="pill" id="gameCount">0 GAMES</span>
+        </div>
+        <p class="small muted" style="margin-top:6px">Track game stats, defensive details, and shift reflections over the season. Leave anything blank if unknown.</p>
+        <label class="small muted" for="gameDate">Game date</label>
+        <input id="gameDate" type="date">
+        <div class="grid2">
+          <div><label class="small muted" for="gameOpponent">Opponent</label><input id="gameOpponent" type="text" placeholder="Opponent"></div>
+          <div><label class="small muted" for="gameResult">Result</label><input id="gameResult" type="text" placeholder="W 4–2 / L 2–3"></div>
+          <div><label class="small muted" for="gameGoals">Goals</label><input id="gameGoals" type="number" min="0" placeholder="0"></div>
+          <div><label class="small muted" for="gameAssists">Assists</label><input id="gameAssists" type="number" min="0" placeholder="0"></div>
+          <div><label class="small muted" for="gameShots">Shots</label><input id="gameShots" type="number" min="0" placeholder="—"></div>
+          <div><label class="small muted" for="gamePlusMinus">+ / − (optional)</label><input id="gamePlusMinus" type="number" placeholder="—"></div>
+        </div>
+        <label class="small muted" for="gameTakeaway" style="display:block;margin-top:10px">Defensive / detail win</label>
+        <input id="gameTakeaway" type="text" placeholder="Example: strong gap control and clean breakouts">
+        <label class="small muted" for="gameNotes" style="display:block;margin-top:10px">Shift / game reflection notes</label>
+        <textarea id="gameNotes" rows="2" placeholder="What went well on the ice? One adjustment for next game..."></textarea>
+        <button class="btn" style="margin-top:12px" onclick="saveGame()">Save game</button>
+      </div>
+
+      <div class="panel">
+        <h3>Season game log</h3>
+        <div id="gameHistory" class="empty">Your saved games will appear here.</div>
+      </div>
+    </div>
+
+    <!-- Sub-View 2: Game Day Prep & Fuel -->
+    <div id="games-prep" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Matchday fueling</div>
+            <h3 style="margin:4px 0 0">Pre-Game Meal & Hydration Checklist</h3>
+          </div>
+          <button class="btn ghost sm" onclick="resetFuelChecklist()">Reset</button>
+        </div>
+        <p class="small muted" style="margin:6px 0 10px">Growing hockey players burn huge energy on game days. Check off your fueling routine:</p>
+        <div id="fuelChecklist"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Rink readiness</div>
+            <h3 style="margin:4px 0 0">Pre-Game Dynamic Warmup</h3>
+          </div>
+          <button class="btn sm" onclick="setTimerPreset(45,'Dynamic Warmup');toggleTimerModal(true)">⏱ 45s Timer</button>
+        </div>
+        <div id="gameWarmupList" style="margin-top:10px"></div>
+      </div>
+
+      <div class="panel">
+        <div class="eyebrow">Equipment check</div>
+        <h3 style="margin:4px 0 10px">Game-Day Bag Checklist</h3>
+        <div id="gameDayBagList"></div>
+      </div>
+    </div>
+
+    <!-- Sub-View 3: Hockey IQ & Game Film -->
+    <div id="games-iq" class="sub-view">
+      <div class="panel">
+        <h3>Hockey IQ & Game Film Checklists</h3>
+        <p class="small muted">Pick one or two details to execute in your next game. Always align with your coach's system.</p>
+        <div id="gameIqLibrary">
+          <details open><summary>🛡️ Defenseman — Retrievals & First Pass</summary><p>Scan over both shoulders before the puck arrives, identify pressure, deceive forecheckers with hip fakes, and move the puck crisply to a teammate's forehand. Ask your coach which read to prioritize.</p></details>
+          <details><summary>🛡️ Defenseman — Gap Control & Angling</summary><p>Manage distance with active feet, match the attacker's speed through the neutral zone, keep your stick in the passing lane, and angle attackers toward the boards rather than reaching.</p></details>
+          <details><summary>🛡️ Defenseman — Offensive Blue-Line Decisions</summary><p>Before receiving at the point, scan for pressure and weak-side support. Keep pucks alive with smart lateral walks, low-risk D-to-D passes, or low shin-pad-height shots for tips.</p></details>
+          <details><summary>⚡ Forward — F1 Forecheck & Puck Support</summary><p>Angle the defenseman's strong side to take away the D-to-D pass. As F2/F3, stay in quiet ice pockets with your stick on the ice ready for a quick give-and-go.</p></details>
+          <details><summary>⚡ Forward — Net-Front & Below-the-Goal-Line Play</summary><p>Win inside body position at the net front without taking penalties. Below the goal line, protect the puck with your body and look for late slot trailers.</p></details>
+          <details><summary>🧠 Mental Game & Next-Shift Reset</summary><p>Mistakes happen to NHL players every shift. Take one deep breath on the bench, identify one adjustment, and reset your focus completely for the next shift.</p></details>
+          <details><summary>🎥 Game Film Review Checklist</summary><p>Review 4–5 shifts with a coach or parent: (1) Shoulder checks before puck touch, (2) First pass option, (3) Defensive gap/stick position, (4) Support angle away from the puck.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. PRACTICES HUB ==================== -->
+  <section id="practices" class="view">
+    <div class="eyebrow">On-ice sessions, skill drills & gear</div>
+    <h2>Practices Hub</h2>
+
+    <div class="stats-4">
+      <div class="stat"><div class="big" id="pracSessionsCount">0</div><label>REFLECTIONS</label></div>
+      <div class="stat"><div class="big" id="pracAvgEffort">—</div><label>AVG EFFORT</label></div>
+      <div class="stat"><div class="big" id="pracSkatesCount">0</div><label>SKATES / SHARP</label></div>
+      <div class="stat"><div class="big" id="pracDrillsCount">9</div><label>DRILL VAULT</label></div>
+    </div>
+
+    <div class="cat-bar">
+      <button class="cat-pill active" data-sub="prac-reflections" onclick="goSub('practices','prac-reflections')">📝 Practice Log & Reflections</button>
+      <button class="cat-pill" data-sub="prac-drills" onclick="goSub('practices','prac-drills')">🏒 On-Ice & Puck Drills</button>
+      <button class="cat-pill" data-sub="prac-gear" onclick="goSub('practices','prac-gear')">⛸️ Pre-Ice Warmup & Gear</button>
+    </div>
+
+    <!-- Sub-View 1: Practice Log & Reflections -->
+    <div id="prac-reflections" class="sub-view active">
+      <div class="panel">
+        <h3>Log a practice or session reflection</h3>
+        <p class="small muted">After team practice, a skills session, or a workout, record what happened. Ratings are for reflection—not a score to stress over.</p>
+        <label class="small muted" for="sessionDate">Date</label>
+        <input id="sessionDate" type="date">
+        <label class="small muted" for="sessionType" style="display:block;margin-top:10px">Session type</label>
+        <select id="sessionType">
+          <option>Team practice</option>
+          <option>Skills session</option>
+          <option>Game</option>
+          <option>Strength / movement</option>
+          <option>Recovery</option>
+          <option>Other</option>
+        </select>
+        <div class="grid2">
+          <div><label class="small muted" for="sessionRating">How did it go? (1–5)</label><input id="sessionRating" type="number" min="1" max="5" placeholder="4"></div>
+          <div><label class="small muted" for="sessionEffort">Effort (1–10)</label><input id="sessionEffort" type="number" min="1" max="10" placeholder="8"></div>
+        </div>
+        <label class="small muted" for="sessionWin" style="display:block;margin-top:10px">One thing I did well</label>
+        <input id="sessionWin" type="text" maxlength="180" placeholder="Example: shoulder checks before retrievals">
+        <label class="small muted" for="sessionImprove" style="display:block;margin-top:10px">One thing to improve</label>
+        <input id="sessionImprove" type="text" maxlength="180" placeholder="Example: quicker first pass under pressure">
+        <label class="small muted" for="sessionNotes" style="display:block;margin-top:10px">Coach feedback / notes</label>
+        <textarea id="sessionNotes" rows="3" placeholder="Record a cue from your coach, a drill, or something to remember..."></textarea>
+        <button class="btn" style="margin-top:12px" onclick="saveSession()">Save reflection</button>
+      </div>
+
+      <div class="panel">
+        <h3>Recent practice & session reflections</h3>
+        <div id="pracSessionList" class="empty">Your practice reflections will appear here.</div>
+      </div>
+    </div>
+
+    <!-- Sub-View 2: On-Ice & Puck Drills -->
+    <div id="prac-drills" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Skill development & puck control</div>
+            <h3 style="margin:4px 0 0">On-Ice & Stickhandling Drills</h3>
+          </div>
+          <select id="oniceCatFilter" onchange="renderLibraries()" style="width:auto;margin:0;padding:7px 10px;font-size:12px">
+            <option value="all">All Skills</option>
+            <option value="Skating & Edges">Skating & Edges</option>
+            <option value="Puck Handling">Puck Handling</option>
+            <option value="Shooting & Release">Shooting & Release</option>
+            <option value="Defenseman & Gap">Defenseman & Gap</option>
+            <option value="Forward & Attack">Forward & Attack</option>
+          </select>
+        </div>
+        <p class="small muted" style="margin:8px 0 12px">Focused 10–15 minute skill blocks. Tap <strong>+ Add to Day</strong> to add any drill to <strong id="oniceTargetDay">Monday</strong> in your weekly plan.</p>
+        <div id="oniceLibraryList"></div>
+      </div>
+    </div>
+
+    <!-- Sub-View 3: Pre-Ice Warmup & Gear -->
+    <div id="prac-gear" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Equipment readiness</div>
+            <h3 style="margin:4px 0 0">Skate Sharpening & Stick Tracker</h3>
+          </div>
+          <span class="pill" id="skatesCounterPill">0 SKATES SINCE SHARPEN</span>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <div>
+            <label class="small muted" for="lastSharpenDate">Last skate sharpening</label>
+            <input id="lastSharpenDate" type="date" onchange="saveGearMeta()">
+          </div>
+          <div>
+            <label class="small muted" for="hollowSpec">Hollow & Stick Spec</label>
+            <input id="hollowSpec" type="text" placeholder="e.g. 5/8 hollow · 55 flex P92" onchange="saveGearMeta()">
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn secondary sm" onclick="incrementSkates()">+1 Skate Session</button>
+          <button class="btn ghost sm" onclick="resetSkates()">Just Sharpened (Reset 0)</button>
+        </div>
+
+        <h3 style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">Hockey Bag Checklist</h3>
+        <div id="gearBagList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Rink-ready activation</div>
+            <h3 style="margin:4px 0 0">Pre-Ice Warmup & Hip Mobility</h3>
+          </div>
+          <button class="btn sm" onclick="setTimerPreset(45,'Pre-Ice Mobility');toggleTimerModal(true)">⏱ 45s Timer</button>
+        </div>
+        <p class="small muted" style="margin:6px 0 12px">Complete before stepping on the ice to unlock stride length, protect hips/groin, and sharpen quickness.</p>
+        <div id="pracMobilityList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. HISTORY & ANALYTICS ==================== -->
+  <section id="history" class="view">
+    <div class="eyebrow">Consistency & training logs</div>
+    <h2>Workout & Season History</h2>
+
+    <div class="stats-4">
+      <div class="stat"><div class="big" id="histTotal">0</div><label>LOGGED DAYS</label></div>
+      <div class="stat"><div class="big" id="histStreak">0</div><label>STREAK</label></div>
+      <div class="stat"><div class="big" id="histBest">0</div><label>BEST STREAK</label></div>
+      <div class="stat"><div class="big" id="histReflectionsCount">0</div><label>REFLECTIONS</label></div>
+    </div>
+
+    <div class="cat-bar">
+      <button class="cat-pill active" data-sub="hist-workouts" onclick="goSub('history','hist-workouts')">✓ Completed Days</button>
+      <button class="cat-pill" data-sub="hist-reflections" onclick="goSub('history','hist-reflections')">📝 Reflections</button>
+      <button class="cat-pill" data-sub="hist-games" onclick="goSub('history','hist-games')">🥅 Game Log</button>
+      <button class="cat-pill" data-sub="hist-wellness" onclick="goSub('history','hist-wellness')">🔋 Readiness</button>
+    </div>
+
+    <div id="hist-workouts" class="sub-view active">
+      <div class="panel">
+        <h3>Completed workout days</h3>
+        <div id="historyList" class="empty">Your completed days will appear here.</div>
+      </div>
+    </div>
+
+    <div id="hist-reflections" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <h3 style="margin:0">Practice & session reflections</h3>
+          <button class="btn sm" onclick="go('practices','prac-reflections')">+ New Reflection</button>
+        </div>
+        <div id="sessionHistory" class="empty">Your reflections will appear here.</div>
+      </div>
+    </div>
+
+    <div id="hist-games" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <h3 style="margin:0">Game performance log</h3>
+          <button class="btn sm" onclick="go('games','games-log')">+ Log Game</button>
+        </div>
+        <div id="historyGamesList" class="empty">Your logged games will appear here.</div>
+      </div>
+    </div>
+
+    <div id="hist-wellness" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <h3 style="margin:0">Readiness & recovery log</h3>
+          <button class="btn sm" onclick="go('more','more-readiness')">+ Check-In</button>
+        </div>
+        <div id="historyWellnessList" class="empty">Your daily readiness check-ins will appear here.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. GOALS & BENCHMARKS ==================== -->
+  <section id="goals" class="view">
+    <div class="eyebrow">Targets, benchmarks & milestones</div>
+    <h2>Goals & Benchmarks</h2>
+
+    <div class="cat-bar">
+      <button class="cat-pill active" data-sub="goals-process" onclick="goSub('goals','goals-process')">🎯 Process Goals</button>
+      <button class="cat-pill" data-sub="goals-benchmarks" onclick="goSub('goals','goals-benchmarks')">📈 Skill Benchmarks</button>
+      <button class="cat-pill" data-sub="goals-badges" onclick="goSub('goals','goals-badges')">🏆 Consistency Badges</button>
+    </div>
+
+    <!-- Sub-View 1: Process Goals -->
+    <div id="goals-process" class="sub-view active">
+      <div class="panel">
+        <h3>Add a controllable process goal</h3>
+        <div class="grid2" style="margin-top:4px">
+          <input id="goalInput" type="text" maxlength="90" placeholder="e.g. Shoulder check before every retrieval" style="margin:0">
+          <select id="goalCatInput" style="margin:0">
+            <option value="Skating">Skating & Edges</option>
+            <option value="Puck Skills">Puck Skills & Shot</option>
+            <option value="Hockey IQ">Hockey IQ & Reads</option>
+            <option value="Strength">Strength & Movement</option>
+            <option value="Habits">Sleep & Habits</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="small muted">Focus on habits you control, never body weight.</span>
+          <button class="btn sm" onclick="addGoal()">Add Goal</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <h3 style="margin:0">My active goals</h3>
+          <span class="pill" id="goalCount">0 ACTIVE</span>
+        </div>
+        <div id="goalList" class="empty">Add a goal to get started.</div>
+      </div>
+    </div>
+
+    <!-- Sub-View 2: Skill & Fitness Benchmarks -->
+    <div id="goals-benchmarks" class="sub-view">
+      <div class="panel">
+        <h3>Log a skill or athletic benchmark</h3>
+        <p class="small muted">Test yourself once every 3–4 weeks when fresh to see your progress over the season.</p>
+        <div class="grid2">
+          <div>
+            <label class="small muted" for="benchMetric">Benchmark test</label>
+            <select id="benchMetric">
+              <option value="Forearm Plank Hold (sec)">Forearm Plank Hold (sec)</option>
+              <option value="1-Min Stickhandling Touches">1-Min Stickhandling Touches</option>
+              <option value="Standing Broad Jump (in)">Standing Broad Jump (in)</option>
+              <option value="Strict Push-Ups (reps)">Strict Push-Ups (reps)</option>
+              <option value="Single-Leg Eyes-Closed Balance (sec)">Single-Leg Balance (sec)</option>
+              <option value="Target Shooting Accuracy (/10)">Target Shooting Accuracy (/10)</option>
+            </select>
+          </div>
+          <div>
+            <label class="small muted" for="benchValue">Score / Result</label>
+            <input id="benchValue" type="number" step="0.5" placeholder="e.g. 75">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <input id="benchNote" type="text" placeholder="Optional note (e.g. felt strong, used green biscuit)" style="margin:0;flex:1">
+          <button class="btn" onclick="saveBenchmark()">Save</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Benchmark history</h3>
+        <div id="benchmarkList" class="empty">No benchmarks logged yet. Record your baseline above!</div>
+      </div>
+    </div>
+
+    <!-- Sub-View 3: Consistency Badges -->
+    <div id="goals-badges" class="sub-view">
+      <div class="panel">
+        <div class="row">
+          <div>
+            <div class="eyebrow">Earned through showing up</div>
+            <h3 style="margin:4px 0 0">Season Milestones</h3>
+          </div>
+          <span class="pill" id="badgeProgressPill">0 / 8 UNLOCKED</span>
+        </div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. MORE (READINESS, WEEKLY REVIEW, LIBRARY & BACKUP) ==================== -->
+  <section id="more" class="view">
+    <div class="eyebrow">Recovery, weekly review & settings</div>
+    <h2>Development & Settings</h2>
+
+    <div class="cat-bar">
+      <button class="cat-pill active" data-sub="more-readiness" onclick="goSub('more','more-readiness')">🔋 Readiness & Check-In</button>
+      <button class="cat-pill" data-sub="more-weekly" onclick="goSub('more','more-weekly')">📅 Weekly Review</button>
+      <button class="cat-pill" data-sub="more-library" onclick="goSub('more','more-library')">📚 Focus Library</button>
+      <button class="cat-pill" data-sub="more-backup" onclick="goSub('more','more-backup')">💾 Backup & Settings</button>
+    </div>
+
+    <!-- Sub-View 1: Readiness & Recovery Check-In -->
+    <div id="more-readiness" class="sub-view active">
+      <div class="panel">
+        <h3>Daily readiness & recovery check-in</h3>
+        <p class="small muted">A quick check-in helps you notice patterns. It is not a medical assessment—tell a parent or coach if you feel unwell or have pain.</p>
+        <label class="small muted" for="wellDate">Date</label>
+        <input id="wellDate" type="date">
+        <div class="grid2">
+          <div><label class="small muted" for="sleepHours">Sleep (hours)</label><input id="sleepHours" type="number" min="0" max="24" step=".5" placeholder="e.g. 9"></div>
+          <div><label class="small muted" for="energyLevel">Energy (1–5)</label><input id="energyLevel" type="number" min="1" max="5" placeholder="3"></div>
+          <div><label class="small muted" for="moodLevel">Mood (1–5)</label><input id="moodLevel" type="number" min="1" max="5" placeholder="3"></div>
+          <div><label class="small muted" for="sorenessLevel">General soreness (1–5)</label><input id="sorenessLevel" type="number" min="1" max="5" placeholder="1"></div>
+        </div>
+        <label class="small muted" for="wellNotes" style="display:block;margin-top:10px">Anything affecting recovery today?</label>
+        <input id="wellNotes" type="text" maxlength="180" placeholder="Busy school day, late game, feeling fresh...">
+        <button class="btn" style="margin-top:12px" onclick="saveWellness()">Save check-in</button>
+        <div id="wellnessHistory" class="empty">No check-ins saved yet.</div>
+      </div>
+    </div>
+
+    <!-- Sub-View 2: Weekly Review -->
+    <div id="more-weekly" class="sub-view">
+      <div class="panel">
+        <h3>Weekly review</h3>
+        <p class="small muted">Use this once a week to turn practice into a plan. Keep the focus on controllable habits.</p>
+        <label class="small muted" for="weeklyWin">Biggest win this week</label>
+        <input id="weeklyWin" type="text" placeholder="What improved this week?">
+        <label class="small muted" for="weeklyFocus" style="display:block;margin-top:10px">One focus for next week</label>
+        <input id="weeklyFocus" type="text" placeholder="What is one controllable target?">
+        <label class="small muted" for="weeklyCoach" style="display:block;margin-top:10px">Feedback / question for coach</label>
+        <input id="weeklyCoach" type="text" placeholder="What do I want feedback on?">
+        <button class="btn" style="margin-top:12px" onclick="saveWeeklyReview()">Save weekly review</button>
+        <div id="weeklyHistory" class="empty" style="margin-top:14px">No weekly reviews yet.</div>
+      </div>
+    </div>
+
+    <!-- Sub-View 3: Full Development Focus Library -->
+    <div id="more-library" class="sub-view">
+      <div class="panel">
+        <h3>Development focus library</h3>
+        <p class="small muted">Pick one or two details to emphasize during team practices. Follow your coach's plan and avoid adding extra hard sessions.</p>
+        <div id="focusLibrary">
+          <details open><summary>Defenseman — retrievals & first pass</summary><p>Scan before the puck arrives, identify pressure, create a strong skating route, and move the puck to a teammate's forehand when available. Ask your coach which read to prioritize.</p></details>
+          <details><summary>Defenseman — gap control</summary><p>Manage distance with active feet, stay balanced, angle the attacker toward support, and avoid reaching when skating position can solve the play.</p></details>
+          <details><summary>Defenseman — blue-line decisions</summary><p>Before receiving, scan for pressure and available support. Keep pucks alive with smart holds, low-risk passes, or controlled shots when lanes are clear.</p></details>
+          <details><summary>Skating & edges</summary><p>Emphasize posture, balance, clean edges, efficient transitions, and controlled acceleration. Quality matters more than rushing repetitions.</p></details>
+          <details><summary>Puck skills & passing</summary><p>Work on receiving on both sides, passing accuracy, head-up puck control, and making the next play quickly. Use a coach-approved drill and stop when technique breaks down.</p></details>
+          <details><summary>Strength & movement</summary><p>Build general movement quality, balance, coordination, and body control. Any loaded strength training should be taught and supervised by a qualified coach, with age-appropriate loads.</p></details>
+          <details><summary>Communication & hockey IQ</summary><p>Use clear early calls, shoulder checks, scanning, and simple communication. After a shift, identify one read you made well and one you can learn from.</p></details>
+          <details><summary>Game review checklist</summary><p>Review a few clips with a coach: retrieval decision, first pass, gap, net-front awareness, puck support, and offensive blue-line decision. Look for repeatable patterns, not one mistake.</p></details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-View 4: Backup & App Settings -->
+    <div id="more-backup" class="sub-view">
+      <div class="panel">
+        <h3>Data backup & app settings</h3>
+        <p class="small muted">All data stays private on this device/browser. Export a JSON backup regularly before switching phones or clearing browser history.</p>
+        <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">
+          <button class="btn" onclick="exportBackup()">Export JSON backup</button>
+          <button class="btn secondary" onclick="$('importFile').click()">Import backup</button>
+          <button class="btn ghost" onclick="window.print()">Print plan</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importBackup(event)">
+        <p class="small muted" style="margin-top:12px">Need a fresh start? Export a backup first, then reset local data below.</p>
+        <button class="btn danger sm" onclick="confirmReset()">Reset app data</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>HOCKEY DEVELOPMENT · CONSISTENCY OVER EXTRAS</footer>
+</div>
+
+<nav>
+  <div class="navinner">
+    <button class="navbtn active" data-view="dashboard" onclick="go('dashboard')"><span>⌂</span>Today</button>
+    <button class="navbtn" data-view="plan" onclick="go('plan')"><span>▤</span>Plan</button>
+    <button class="navbtn" data-view="games" onclick="go('games')"><span>🥅</span>Games</button>
+    <button class="navbtn" data-view="practices" onclick="go('practices')"><span>🏒</span>Practices</button>
+    <button class="navbtn" data-view="history" onclick="go('history')"><span>◷</span>History</button>
+    <button class="navbtn" data-view="goals" onclick="go('goals')"><span>◎</span>Goals</button>
+    <button class="navbtn" data-view="more" onclick="go('more')"><span>⌁</span>More</button>
+  </div>
+</nav>
+
+<script>
+// ==================== CORE SCHEDULE & LIBRARIES ====================
+const schedule=[
+  {
+    name:"Monday",
+    title:"Team workout – coach decides",
+    tag:"TEAM",
+    desc:"Coached team session. Follow your coach's exact plan for today.",
+    tasks:[
+      ["Complete team session","Follow the exact workout and drills assigned by your coach.","ice"],
+      ["Focus on execution","Maintain high energy and proper form throughout.","ice"],
+      ["Recovery & nutrition","Hydrate well and get adequate sleep tonight.","recovery"]
+    ],
+    guides:[
+      ["Team Session Protocol","Listen closely to your coach, perform all assigned drills with high intensity, and communicate any discomfort immediately."]
+    ]
+  },
+  {
+    name:"Tuesday",
+    title:"Team workout – coach decides",
+    tag:"TEAM",
+    desc:"Coached team session. Keep extra leg work off your schedule today.",
+    tasks:[
+      ["Complete team session","Follow coach supervision and team instructions.","ice"],
+      ["Focus on balance and control","Don't train through sharp pain; communicate with coaches.","ice"],
+      ["Post-session recovery","Hydrate and refuel properly.","recovery"]
+    ],
+    guides:[
+      ["Team Session Protocol","Focus on good movement quality and teamwork. Rest fully after practice."]
+    ]
+  },
+  {
+    name:"Wednesday",
+    title:"Pre-Practice Bodyweight Workout",
+    tag:"BODYWEIGHT",
+    desc:"Bodyweight strength, core, and mobility to complete before your Wednesday practice.",
+    tasks:[
+      ["Bodyweight Squats (3 sets x 12 reps)","Keep heels flat, chest up, and sit back into hips.","strength"],
+      ["Walking Lunges (3 sets x 10 reps per leg)","Keep torso upright and knee tracking over front foot.","strength"],
+      ["Push-Up Progression (3 sets x 10 reps)","Maintain a tight plank position with a straight line from head to heels.","strength"],
+      ["Dead Bugs & Bird Dogs (2 sets x 10 reps each)","Slow, controlled movements focusing on core and lower back stability.","strength"]
+    ],
+    guides:[
+      ["Bodyweight Squats","3 sets × 12 reps. Descend slowly with control, driving knees outward and keeping chest proud."],
+      ["Walking Lunges","3 sets × 10 reps per leg. Take a controlled step forward, lowering your back knee gently toward the floor."],
+      ["Push-Ups","3 sets × 10 reps. Engage core and glutes so your hips don't sag while lowering your chest."],
+      ["Dead Bugs","2 sets × 10 reps per side. Flatten lower back into the floor while extending opposite arm and leg."]
+    ]
+  },
+  {
+    name:"Thursday",
+    title:"Dumbbell Strength & Conditioning",
+    tag:"DB STRENGTH",
+    desc:"Strength workout using dumbbells and dumbbell bar targeting lower body and posterior chain.",
+    tasks:[
+      ["Dumbbell Goblet Squats (3 sets x 10 reps)","Hold one dumbbell vertically at chest height, squat deep with upright posture.","strength"],
+      ["Dumbbell Romanian Deadlifts (3 sets x 10 reps)","Hinge at hips with a flat back, feeling a deep stretch in hamstrings.","strength"],
+      ["Dumbbell Overhead Press (3 sets x 8 reps)","Press dumbbells overhead from shoulder height with a braced core.","strength"],
+      ["Dumbbell Bent-Over Rows (3 sets x 10 reps)","Hinge forward, flat back, pull weights toward lower ribs.","strength"]
+    ],
+    guides:[
+      ["Dumbbell Goblet Squat","3 sets × 10 reps. Cup one end of the dumbbell against your chest. Keep elbows tucked and drive through your midfoot."],
+      ["Dumbbell Romanian Deadlift (RDL)","3 sets × 10 reps. Soft bend in knees, push hips straight back until hamstrings load, then squeeze glutes to stand."],
+      ["Dumbbell Overhead Press","3 sets × 8 reps. Keep ribs tucked down so you don't arch your lower back when pressing overhead."],
+      ["Dumbbell Bent-Over Row","3 sets × 10 reps. Maintain a strong parallel-to-floor back angle and pull to your pockets."]
+    ]
+  },
+  {
+    name:"Friday",
+    title:"Dumbbell Core & Stability",
+    tag:"DB WORKOUT",
+    desc:"Dumbbell core, unilateral strength, and shoulder stability workout.",
+    tasks:[
+      ["Dumbbell Floor Press (3 sets x 10 reps)","Lie on floor, press dumbbells up over chest with controlled descent.","strength"],
+      ["Single-Leg Dumbbell RDLs (3 sets x 8 reps per leg)","Hold dumbbell in opposite hand of working leg to challenge balance.","strength"],
+      ["Dumbbell Suitcase Carries (3 sets x 30 sec per side)","Walk slowly holding a heavy dumbbell in one hand, keeping torso upright.","strength"],
+      ["Weighted Russian Twists (2 sets x 12 reps per side)","Sit with feet slightly elevated, rotate torso holding one dumbbell.","strength"]
+    ],
+    guides:[
+      ["Dumbbell Floor Press","3 sets × 10 reps. Pause briefly when your triceps touch the floor to eliminate momentum."],
+      ["Single-Leg Dumbbell RDL","3 sets × 8 reps per leg. Focus on single-leg stability, keeping hips level as you hinge."],
+      ["Dumbbell Suitcase Carry","3 sets × 30 seconds per side. Stand tall, brace your core against the pull to one side, and walk steadily."],
+      ["Weighted Russian Twist","2 sets × 12 reps per side. Twist from your torso rather than just moving your arms."]
+    ]
+  },
+  {
+    name:"Saturday",
+    title:"Game Day – Routine & Play",
+    tag:"GAME DAY",
+    desc:"Matchday routine: pre-game nutrition, dynamic warmup, high-intensity game performance, and cool down.",
+    tasks:[
+      ["Pre-Game Meal & Hydration","Eat an easily digestible, carb-focused meal 3 hours before game time and stay hydrated.","recovery"],
+      ["Pre-Game Dynamic Warmup","Perform 10-15 minutes of dynamic stretching, activation, and stickhandling to prepare.","strength"],
+      ["Game Performance","Play hard, stay focused, communicate with teammates, and leave everything on the ice.","ice"],
+      ["Post-Game Cool Down & Recovery","Light stretching, refuel with protein and carbs, and get plenty of rest.","recovery"]
+    ],
+    guides:[
+      ["Pre-Game Nutrition & Timing","Focus on complex carbs (pasta, rice, bananas) 3 hours before puck drop. Avoid heavy fats or dairy right before playing."],
+      ["Dynamic Warmup Routine","Leg swings, high knees, butt kicks, arm circles, and quick footwork drills to raise core temperature."],
+      ["Post-Game Recovery Protocol","Rehydrate with water and electrolytes within 30 minutes. Eat a balanced meal and prioritize 8-10 hours of sleep."]
+    ]
+  },
+  {
+    name:"Sunday",
+    title:"Game Day or Active Recovery",
+    tag:"GAME / REST",
+    desc:"Weekend game day or active recovery and gear prep for the week ahead.",
+    tasks:[
+      ["Sunday Game Option","Complete pre-game warmup, high-effort game play, and cool down.","ice"],
+      ["Active Recovery Option","15-20 minutes of easy walking or cycling if resting.","recovery"],
+      ["Gear Maintenance","Air out hockey equipment, sharpen skates, and check gear.","recovery"],
+      ["Rest & Sleep","Aim for 8-10 hours of quality sleep to recover fully.","recovery"]
+    ],
+    guides:[
+      ["Game Day Protocol","Hydrate early, eat easily digestible carbs 2-3 hours before game time, and complete a thorough dynamic warmup."],
+      ["Active Recovery","Keep heart rate low, focus on blood flow and gentle stretching."]
+    ]
+  }
+];
+
+const officeLibrary=[
+  {name:"Bulgarian Split Squats (Bodyweight)",cat:"Lower Body & Skating Power",rx:"3 × 8 / leg",cue:"Back foot elevated on bench; drive through front heel for single-leg stride stability."},
+  {name:"Lateral Skater Bounds",cat:"Lower Body & Skating Power",rx:"3 × 6 / side",cue:"Push off outside edge of foot laterally, stick the landing for 2 seconds with balanced knee."},
+  {name:"Glute Bridges / Hip Thrusts",cat:"Lower Body & Skating Power",rx:"3 × 12 reps",cue:"Squeeze glutes at the top without arching lower back; builds stride extension power."},
+  {name:"Dumbbell Row + Rotation",cat:"Upper Body & Shooting",rx:"3 × 10 / side",cue:"Pull elbow back smoothly to strengthen back posture for puck battles and shot follow-through."},
+  {name:"Close-Grip Push-Ups",cat:"Upper Body & Shooting",rx:"3 × 8–10 reps",cue:"Hands slightly narrower than shoulders to build triceps lockout power for snap shots."},
+  {name:"Pallof Press (Band or Cable)",cat:"Core & Anti-Rotation",rx:"3 × 10 / side",cue:"Press straight out from chest and resist rotation; transfers lower-body power into shots."},
+  {name:"Side Plank with Hip Dip",cat:"Core & Anti-Rotation",rx:"2 × 30s / side",cue:"Keep body in a straight line to strengthen lateral core stability during tight turns."},
+  {name:"Single-Leg Balance + Stickhandle",cat:"Agility & Balance",rx:"3 × 30s / leg",cue:"Balance on one foot with slight knee bend while dribbling a green biscuit or golf ball."}
+];
+
+const oniceLibrary=[
+  {name:"Inside/Outside Edge Figure-8s",cat:"Skating & Edges",rx:"4 × 45 sec",cue:"Stay low in hockey stance, roll ankles cleanly onto inside and outside edges without upper-body sway."},
+  {name:"Mohawk / Open-Hip Transitions",cat:"Skating & Edges",rx:"3 × 4 reps",cue:"Keep knees bent and chest facing the play while opening hips smoothly from forward to backward."},
+  {name:"Quick-Hands Figure-8 Dribble",cat:"Puck Handling",rx:"3 × 60 sec",cue:"Soft top hand, eyes scanning up, roll wrists smoothly around two pucks or cones."},
+  {name:"Toe-Drag & Lateral Pull",cat:"Puck Handling",rx:"3 × 10 reps",cue:"Pull puck into body with toe of blade, then explode laterally into open ice."},
+  {name:"Catch-and-Release Snap Shot",cat:"Shooting & Release",rx:"3 × 10 pucks",cue:"Receive pass in stride, load top hand in front of body, and snap puck quickly off the toe."},
+  {name:"Backhand Roof & Elevation",cat:"Shooting & Release",rx:"3 × 8 pucks",cue:"Cup puck on backhand, sweep from heel to toe, and follow through toward target height."},
+  {name:"Shoulder-Check Retrieval & Breakout",cat:"Defenseman & Gap",rx:"3 × 6 reps",cue:"Scan twice before touching puck behind goal line, use hip fake, and hit winger tape-to-tape."},
+  {name:"Blue-Line Lateral Walk & Low Shot",cat:"Defenseman & Gap",rx:"3 × 8 reps",cue:"Keep eyes up walking the point, change shooting lane, and keep shot shin-pad high for tips."},
+  {name:"Give-and-Go & Slot Timing",cat:"Forward & Attack",rx:"3 × 6 reps",cue:"Pass to wall, accelerate into quiet ice pocket, and present stick blade ready to shoot."}
+];
+
+const mobilityLibrary=[
+  {name:"90/90 Hip Switches",rx:"2 × 8 / side",cue:"Sit tall and rotate knees smoothly side to side to unlock internal and external hip rotation."},
+  {name:"World's Greatest Stretch",rx:"2 × 5 / side",cue:"Deep lunge, drop inside elbow toward ankle, then rotate top arm toward ceiling."},
+  {name:"Adductor Rock-Backs",rx:"2 × 10 / side",cue:"On hands and knees with one leg extended out, rock hips back gently to stretch groin."},
+  {name:"Ankle Knee-to-Wall Dorsiflexion",rx:"2 × 10 / side",cue:"Drive knee over toes while keeping heel glued down; improves deep knee bend in skating stride."},
+  {name:"Thoracic Open-Books",rx:"2 × 8 / side",cue:"Lie on side with knees bent at 90°, open top shoulder toward floor while breathing out."}
+];
+
+const defaultFuelChecklist=[
+  ["3–4 Hours Pre-Game: Complex Carbs + Lean Protein","Pasta, rice, potatoes, chicken, or sandwich + fruit."],
+  ["60–90 Min Pre-Game: Light Carb Top-Off","Banana, applesauce, granola bar, or toast with honey."],
+  ["Pre-Game Hydration","Finish 16–20 oz of water 1–2 hours before warmups."],
+  ["Within 30 Min Post-Game: Recovery Snack","Chocolate milk, fruit + yogurt, or recovery meal + water."]
+];
+
+const defaultGearBag=[
+  ["Skates (laces & blades checked)","Check blade edges and lace condition before leaving home."],
+  ["Sticks (2 taped & ready)","Fresh knob/blade tape and backup stick packed."],
+  ["Helmet, Visor/Cage & Mouthguard","Screws tight, visor clean, mouthguard in case."],
+  ["Full Pads, Jersey, Socks & Water Bottle","Fill water bottle before heading to the rink."]
+];
+
+// ==================== STATE & STORAGE ====================
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+const dateKey=d=>d.toLocaleDateString('en-CA');
+const read=(k,fb)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?fb:v}catch{return fb}};
+
+let logs=read('hd_logs',{});
+let goals=read('hd_goals',[]);
+let customTasks=read('hd_custom_tasks',{});
+let sessions=read('hd_sessions',[]);
+let games=read('hd_games',[]);
+let wellness=read('hd_wellness',{});
+let weeklyReviews=read('hd_weekly_reviews',[]);
+let benchmarks=read('hd_benchmarks',[]);
+let dailyExtras=read('hd_daily_extras',{});
+let gearData=read('hd_gear',{skatesSinceSharpen:0,lastSharpen:'',hollowSpec:'',bagChecks:[]});
+let selected=(new Date().getDay()+6)%7;
+
+function save(){
+  try{
+    localStorage.setItem('hd_logs',JSON.stringify(logs));
+    localStorage.setItem('hd_goals',JSON.stringify(goals));
+    localStorage.setItem('hd_custom_tasks',JSON.stringify(customTasks));
+    localStorage.setItem('hd_sessions',JSON.stringify(sessions));
+    localStorage.setItem('hd_games',JSON.stringify(games));
+    localStorage.setItem('hd_wellness',JSON.stringify(wellness));
+    localStorage.setItem('hd_weekly_reviews',JSON.stringify(weeklyReviews));
+    localStorage.setItem('hd_benchmarks',JSON.stringify(benchmarks));
+    localStorage.setItem('hd_daily_extras',JSON.stringify(dailyExtras));
+    localStorage.setItem('hd_gear',JSON.stringify(gearData));
+  }catch(e){}
+}
+
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showToast(msg){
+  const t=$('toast');
+  if(!t)return;
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function numberOrNull(id,min,max){
+  const el=$(id);
+  if(!el||el.value==='')return null;
+  const n=Number(el.value);
+  return Number.isFinite(n)&&n>=min&&n<=max?n:null;
+}
+
+// ==================== TIMER MODAL ====================
+let timerSeconds=45,timerBase=45,timerInterval=null;
+
+function formatTime(sec){
+  const m=String(Math.floor(sec/60)).padStart(2,'0');
+  const s=String(sec%60).padStart(2,'0');
+  return `${m}:${s}`;
+}
+
+function toggleTimerModal(open){
+  const m=$('timerModal');
+  if(!m)return;
+  m.classList.toggle('open',open);
+  if(!open&&timerInterval){
+    clearInterval(timerInterval);
+    timerInterval=null;
+    if($('timerStartBtn'))$('timerStartBtn').textContent='Start';
+  }
+}
+
+function setTimerPreset(sec,label){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  timerBase=sec;
+  timerSeconds=sec;
+  if($('timerLabel'))$('timerLabel').textContent=label;
+  if($('timerClock'))$('timerClock').textContent=formatTime(timerSeconds);
+  if($('timerStartBtn'))$('timerStartBtn').textContent='Start';
+}
+
+function toggleTimerRun(){
+  if(timerInterval){
+    clearInterval(timerInterval);
+    timerInterval=null;
+    if($('timerStartBtn'))$('timerStartBtn').textContent='Resume';
+    return;
+  }
+  if(timerSeconds<=0)timerSeconds=timerBase;
+  if($('timerStartBtn'))$('timerStartBtn').textContent='Pause';
+  timerInterval=setInterval(()=>{
+    timerSeconds--;
+    if($('timerClock'))$('timerClock').textContent=formatTime(Math.max(0,timerSeconds));
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);
+      timerInterval=null;
+      if($('timerStartBtn'))$('timerStartBtn').textContent='Restart';
+      showToast('Timer complete!');
+    }
+  },1000);
+}
+
+function resetTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  timerSeconds=timerBase;
+  if($('timerClock'))$('timerClock').textContent=formatTime(timerSeconds);
+  if($('timerStartBtn'))$('timerStartBtn').textContent='Start';
+}
+
+// ==================== NAVIGATION ====================
+function go(v,subTarget){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));
+  document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.view===v));
+  if(subTarget){
+    const map={
+      recovery:'more-readiness',
+      logs:'prac-reflections',
+      iq:'games-iq',
+      gear:'prac-gear'
+    };
+    goSub(v,map[subTarget]||subTarget);
+  }
+  render();
+  window.scrollTo(0,0);
+}
+
+function goSub(parentId,subId){
+  const parent=$(parentId);
+  if(!parent)return;
+  parent.querySelectorAll('.cat-pill').forEach(p=>p.classList.toggle('active',p.dataset.sub===subId));
+  parent.querySelectorAll('.sub-view').forEach(sv=>sv.classList.toggle('active',sv.id===subId));
+  renderLibraries();
+}
+
+// ==================== SCHEDULE & CHECKLIST HELPERS ====================
+function mondayOf(d){
+  const x=new Date(d);
+  x.setHours(0,0,0,0);
+  x.setDate(x.getDate()-((x.getDay()+6)%7));
+  return x;
+}
+function keyForIndex(i){
+  const m=mondayOf(new Date());
+  m.setDate(m.getDate()+i);
+  return dateKey(m);
+}
+function dayIndex(d=new Date()){return (d.getDay()+6)%7}
+
+function getTodayExtra(){
+  const k=todayKey();
+  if(!dailyExtras[k])dailyExtras[k]={water:0,fuelChecks:[]};
+  if(!Array.isArray(dailyExtras[k].fuelChecks))dailyExtras[k].fuelChecks=[];
+  return dailyExtras[k];
+}
+
+function setWater(count){
+  const ex=getTodayExtra();
+  ex.water=(ex.water===count)?count-1:count;
+  save();
+  render();
+}
+
+function toggleFuelCheck(i,checked){
+  const ex=getTodayExtra();
+  ex.fuelChecks=checked?[...new Set([...ex.fuelChecks,i])]:ex.fuelChecks.filter(x=>x!==i);
+  save();
+  renderMore();
+}
+
+function resetFuelChecklist(){
+  const ex=getTodayExtra();
+  ex.fuelChecks=[];
+  save();
+  renderMore();
+  showToast('Fuel checklist reset');
+}
+
+function getFullTasks(dayIdx){
+  const base=schedule[dayIdx].tasks;
+  const custom=customTasks[dayIdx]||[];
+  return [...base,...custom];
+}
+
+function logFor(k){
+  const l=logs[k]||{done:false,checks:[]};
+  if(!Array.isArray(l.checks))l.checks=[];
+  return l;
+}
+
+function tagBadgeHTML(cat){
+  const map={
+    ice:['ON-ICE','tag-ice'],
+    strength:['STRENGTH','tag-strength'],
+    skill:['SKILLS','tag-skill'],
+    recovery:['RECOVERY','tag-recovery']
+  };
+  const info=map[cat];
+  return info?`<span class="tag ${info[1]}">${info[0]}</span>`:'';
+}
+
+function taskHTML(dayIdx,k){
+  const tasks=getFullTasks(dayIdx);
+  const log=logFor(k);
+  const baseLen=schedule[dayIdx].tasks.length;
+  return tasks.map((t,i)=>{
+    const isCustom=i>=baseLen;
+    return `
+      <div class="task">
+        <input class="check" type="checkbox" ${log.checks.includes(i)?'checked':''} onchange="toggleTask('${k}',${i},this.checked,${dayIdx})">
+        <div style="flex:1">
+          <strong>${escapeHtml(t[0])}${tagBadgeHTML(t[2])}</strong>
+          <p>${escapeHtml(t[1])}</p>
+        </div>
+        ${isCustom?`<button class="btn secondary sm" onclick="removeCustomTask(${dayIdx},${i-baseLen})" title="Remove custom item">×</button>`:''}
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleTask(k,i,v,dayIdx){
+  const l=logFor(k);
+  l.checks=v?[...new Set([...l.checks,i])]:l.checks.filter(x=>x!==i);
+  l.done=l.checks.length>=getFullTasks(dayIdx).length&&getFullTasks(dayIdx).length>0;
+  logs[k]=l;
+  save();
+  render();
+}
+
+function completeDay(){
+  const k=todayKey(),idx=dayIndex(),total=getFullTasks(idx).length;
+  logs[k]={done:true,checks:Array.from({length:total},(_,i)=>i),loggedAt:new Date().toISOString()};
+  save();
+  render();
+  showToast('Day completed!');
+}
+
+function completeSelectedDay(){
+  const k=keyForIndex(selected),total=getFullTasks(selected).length;
+  logs[k]={done:true,checks:Array.from({length:total},(_,i)=>i),loggedAt:new Date().toISOString()};
+  save();
+  render();
+  showToast(`${schedule[selected].name} logged!`);
+}
+
+function quickAddToday(){
+  const inp=$('quickTodayInput');
+  if(!inp)return;
+  const val=inp.value.trim();
+  if(!val)return;
+  const idx=dayIndex();
+  customTasks[idx]=customTasks[idx]||[];
+  customTasks[idx].push([val,'Added to today\'s checklist','skill']);
+  inp.value='';
+  save();
+  render();
+  showToast('Added to today');
+}
+
+function addCustomTask(){
+  const titleVal=$('customTitleInput')?$('customTitleInput').value.trim():'';
+  const descVal=$('customDescInput')?$('customDescInput').value.trim():'';
+  const catVal=$('customCatInput')?$('customCatInput').value:'strength';
+  if(!titleVal)return;
+  customTasks[selected]=customTasks[selected]||[];
+  customTasks[selected].push([titleVal,descVal||'Custom added exercise',catVal]);
+  $('customTitleInput').value='';
+  $('customDescInput').value='';
+  save();
+  render();
+  showToast(`Added to ${schedule[selected].name}`);
+}
+
+function removeCustomTask(dayIdx,customIdx){
+  if(!customTasks[dayIdx])return;
+  customTasks[dayIdx].splice(customIdx,1);
+  const k=keyForIndex(dayIdx);
+  if(logs[k]&&Array.isArray(logs[k].checks)){
+    const max=getFullTasks(dayIdx).length;
+    logs[k].checks=logs[k].checks.filter(c=>c<max);
+  }
+  save();
+  render();
+}
+
+function addLibraryItemToDay(title,desc,cat){
+  customTasks[selected]=customTasks[selected]||[];
+  customTasks[selected].push([title,desc,cat]);
+  save();
+  render();
+  showToast(`Added "${title}" to ${schedule[selected].name}`);
+}
+
+// ==================== LIBRARIES RENDERING ====================
+function renderLibraries(){
+  const targetDayName=schedule[selected].name;
+  if($('officeTargetDay'))$('officeTargetDay').textContent=targetDayName;
+  if($('oniceTargetDay'))$('oniceTargetDay').textContent=targetDayName;
+
+  const offFilter=$('officeCatFilter')?$('officeCatFilter').value:'all';
+  const filteredOffice=offFilter==='all'?officeLibrary:officeLibrary.filter(x=>x.cat===offFilter);
+  if($('officeLibraryList')){
+    $('officeLibraryList').innerHTML=filteredOffice.map(item=>`
+      <div class="lib-card">
+        <h4><span>${escapeHtml(item.name)}</span><span class="tag tag-strength">${escapeHtml(item.cat.split('&')[0].trim())}</span></h4>
+        <p>${escapeHtml(item.cue)}</p>
+        <div class="lib-meta">
+          <span class="pill">${escapeHtml(item.rx)}</span>
+          <button class="btn secondary sm" onclick="addLibraryItemToDay('${escapeHtml(item.name).replace(/'/g,"\\'")}','${escapeHtml(item.rx+' — '+item.cue).replace(/'/g,"\\'")}','strength')">+ Add to ${targetDayName}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const iceFilter=$('oniceCatFilter')?$('oniceCatFilter').value:'all';
+  const filteredIce=iceFilter==='all'?oniceLibrary:oniceLibrary.filter(x=>x.cat===iceFilter);
+  if($('oniceLibraryList')){
+    $('oniceLibraryList').innerHTML=filteredIce.map(item=>`
+      <div class="lib-card">
+        <h4><span>${escapeHtml(item.name)}</span><span class="tag tag-ice">${escapeHtml(item.cat)}</span></h4>
+        <p>${escapeHtml(item.cue)}</p>
+        <div class="lib-meta">
+          <span class="pill">${escapeHtml(item.rx)}</span>
+          <button class="btn secondary sm" onclick="addLibraryItemToDay('${escapeHtml(item.name).replace(/'/g,"\\'")}','${escapeHtml(item.rx+' — '+item.cue).replace(/'/g,"\\'")}','ice')">+ Add to ${targetDayName}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const mobilityHtml=mobilityLibrary.map(item=>`
+    <div class="lib-card">
+      <h4><span>${escapeHtml(item.name)}</span><span class="tag tag-recovery">MOBILITY</span></h4>
+      <p>${escapeHtml(item.cue)}</p>
+      <div class="lib-meta">
+        <span class="pill">${escapeHtml(item.rx)}</span>
+        <button class="btn secondary sm" onclick="addLibraryItemToDay('${escapeHtml(item.name).replace(/'/g,"\\'")}','${escapeHtml(item.rx+' — '+item.cue).replace(/'/g,"\\'")}','recovery')">+ Add to ${targetDayName}</button>
+      </div>
+    </div>
+  `).join('');
+
+  if($('mobilityLibraryList'))$('mobilityLibraryList').innerHTML=mobilityHtml;
+  if($('pracMobilityList'))$('pracMobilityList').innerHTML=mobilityHtml;
+  if($('gameWarmupList'))$('gameWarmupList').innerHTML=mobilityHtml;
+}
+
+// ==================== STATS, GOALS & BENCHMARKS ====================
+function weekStats(){
+  let n=0;
+  for(let i=0;i<7;i++)if(logFor(keyForIndex(i)).done)n++;
+  return n;
+}
+
+function streakStats(){
+  const cursor=new Date();
+  cursor.setHours(0,0,0,0);
+  let streak=0;
+  let k=dateKey(cursor);
+  if(!logFor(k).done){
+    cursor.setDate(cursor.getDate()-1);
+    k=dateKey(cursor);
+  }
+  while(logFor(k).done&&streak<365){
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+    k=dateKey(cursor);
+  }
+  let best=0,run=0;
+  const keys=Object.keys(logs).filter(x=>logs[x].done).sort();
+  let prev=null;
+  for(const s of keys){
+    const d=new Date(s+'T12:00:00');
+    if(prev){
+      const diff=Math.round((d-prev)/86400000);
+      run=diff===1?run+1:1;
+    }else run=1;
+    best=Math.max(best,run);
+    prev=d;
+  }
+  return {streak,best};
+}
+
+function addGoal(){
+  const inp=$('goalInput');
+  if(!inp)return;
+  const v=inp.value.trim();
+  if(!v)return;
+  const cat=$('goalCatInput')?$('goalCatInput').value:'Process';
+  goals.push({text:v,cat,done:false});
+  inp.value='';
+  save();
+  render();
+  showToast('Goal added');
+}
+function toggleGoal(i,v){goals[i].done=v;save();render()}
+function deleteGoal(i){goals.splice(i,1);save();render()}
+
+function saveBenchmark(){
+  const metric=$('benchMetric')?$('benchMetric').value:'';
+  const rawVal=$('benchValue')?$('benchValue').value:'';
+  if(rawVal===''||!Number.isFinite(Number(rawVal)))return;
+  const note=$('benchNote')?$('benchNote').value.trim():'';
+  benchmarks.unshift({id:Date.now(),date:todayKey(),metric,value:Number(rawVal),note});
+  $('benchValue').value='';
+  if($('benchNote'))$('benchNote').value='';
+  save();
+  render();
+  showToast('Benchmark saved');
+}
+function deleteBenchmark(id){benchmarks=benchmarks.filter(b=>b.id!==id);save();render()}
+
+// ==================== GEAR TRACKER ====================
+function saveGearMeta(){
+  if($('lastSharpenDate'))gearData.lastSharpen=$('lastSharpenDate').value;
+  if($('hollowSpec'))gearData.hollowSpec=$('hollowSpec').value;
+  save();
+}
+function incrementSkates(){
+  gearData.skatesSinceSharpen=(gearData.skatesSinceSharpen||0)+1;
+  save();
+  renderMore();
+  showToast('Skate session added');
+}
+function resetSkates(){
+  gearData.skatesSinceSharpen=0;
+  gearData.lastSharpen=todayKey();
+  save();
+  renderMore();
+  showToast('Skate counter reset');
+}
+function toggleGearBag(i,checked){
+  gearData.bagChecks=gearData.bagChecks||[];
+  gearData.bagChecks=checked?[...new Set([...gearData.bagChecks,i])]:gearData.bagChecks.filter(x=>x!==i);
+  save();
+  renderMore();
+}
+
+// ==================== REFLECTIONS, GAMES, WELLNESS & REVIEWS ====================
+function setDefaultDates(){
+  const d=todayKey();
+  ['sessionDate','gameDate','wellDate'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=d});
+}
+
+function saveSession(){
+  const date=$('sessionDate').value||todayKey();
+  const rating=numberOrNull('sessionRating',1,5);
+  const effort=numberOrNull('sessionEffort',1,10);
+  sessions.unshift({
+    id:Date.now(),
+    date,
+    type:$('sessionType').value,
+    rating,
+    effort,
+    win:$('sessionWin').value.trim(),
+    improve:$('sessionImprove').value.trim(),
+    notes:$('sessionNotes').value.trim()
+  });
+  save();
+  ['sessionWin','sessionImprove','sessionNotes','sessionRating','sessionEffort'].forEach(id=>{if($(id))$(id).value=''});
+  render();
+  showToast('Reflection saved');
+}
+function deleteSession(id){sessions=sessions.filter(s=>s.id!==id);save();render()}
+
+function saveGame(){
+  const game={
+    id:Date.now(),
+    date:$('gameDate').value||todayKey(),
+    opponent:$('gameOpponent').value.trim(),
+    result:$('gameResult').value.trim(),
+    goals:numberOrNull('gameGoals',0,99),
+    assists:numberOrNull('gameAssists',0,99),
+    shots:numberOrNull('gameShots',0,99),
+    plusMinus:numberOrNull('gamePlusMinus',-99,99),
+    takeaway:$('gameTakeaway').value.trim(),
+    notes:$('gameNotes')?$('gameNotes').value.trim():''
+  };
+  games.unshift(game);
+  save();
+  ['gameOpponent','gameResult','gameGoals','gameAssists','gameShots','gamePlusMinus','gameTakeaway','gameNotes'].forEach(id=>{if($(id))$(id).value=''});
+  render();
+  showToast('Game logged');
+}
+function deleteGame(id){games=games.filter(g=>g.id!==id);save();render()}
+
+function saveWellness(){
+  const date=$('wellDate').value||todayKey();
+  wellness[date]={
+    sleep:numberOrNull('sleepHours',0,24),
+    energy:numberOrNull('energyLevel',1,5),
+    mood:numberOrNull('moodLevel',1,5),
+    soreness:numberOrNull('sorenessLevel',1,5),
+    notes:$('wellNotes').value.trim()
+  };
+  save();
+  $('wellNotes').value='';
+  render();
+  showToast('Readiness check-in saved');
+}
+
+function saveWeeklyReview(){
+  weeklyReviews.unshift({
+    id:Date.now(),
+    date:todayKey(),
+    win:$('weeklyWin').value.trim(),
+    focus:$('weeklyFocus').value.trim(),
+    coach:$('weeklyCoach').value.trim()
+  });
+  save();
+  ['weeklyWin','weeklyFocus','weeklyCoach'].forEach(id=>{if($(id))$(id).value=''});
+  render();
+  showToast('Weekly review saved');
+}
+
+// ==================== BACKUP, IMPORT & RESET ====================
+function exportBackup(){
+  const data={
+    version:3,
+    exportedAt:new Date().toISOString(),
+    logs,goals,customTasks,sessions,games,wellness,weeklyReviews,benchmarks,dailyExtras,gearData
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='hockey-development-backup-'+todayKey()+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup downloaded');
+}
+
+function importBackup(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const d=JSON.parse(reader.result);
+      if(!d||typeof d!=='object'||!d.logs||!d.goals)throw new Error('Invalid backup');
+      logs=d.logs||{};
+      goals=d.goals||[];
+      customTasks=d.customTasks||{};
+      sessions=d.sessions||[];
+      games=d.games||[];
+      wellness=d.wellness||{};
+      weeklyReviews=d.weeklyReviews||[];
+      benchmarks=d.benchmarks||[];
+      dailyExtras=d.dailyExtras||{};
+      gearData=d.gearData||{skatesSinceSharpen:0,lastSharpen:'',hollowSpec:'',bagChecks:[]};
+      save();
+      render();
+      showToast('Backup imported successfully');
+    }catch(e){
+      showToast('Invalid backup file');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+let resetArmed=false;
+function confirmReset(){
+  if(!resetArmed){
+    resetArmed=true;
+    showToast('Tap Reset again within 4s to confirm');
+    setTimeout(()=>{resetArmed=false},4000);
+    return;
+  }
+  resetArmed=false;
+  ['hd_logs','hd_goals','hd_custom_tasks','hd_sessions','hd_games','hd_wellness','hd_weekly_reviews','hd_benchmarks','hd_daily_extras','hd_gear'].forEach(k=>localStorage.removeItem(k));
+  logs={};goals=[];customTasks={};sessions=[];games=[];wellness={};weeklyReviews=[];benchmarks=[];dailyExtras={};
+  gearData={skatesSinceSharpen:0,lastSharpen:'',hollowSpec:'',bagChecks:[]};
+  render();
+  showToast('App data cleared');
+}
+
+// ==================== MASTER RENDER ====================
+function render(){
+  const now=new Date(),idx=dayIndex(),day=schedule[idx],k=todayKey(),l=logFor(k);
+  if($('todayLabel'))$('todayLabel').innerHTML=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  if($('heroTitle'))$('heroTitle').textContent=day.title;
+  if($('heroDesc'))$('heroDesc').textContent=day.desc;
+  if($('heroType'))$('heroType').textContent=day.tag;
+
+  const todayTotal=getFullTasks(idx).length;
+  if($('todayWorkTitle'))$('todayWorkTitle').textContent=day.title;
+  if($('todayTasks'))$('todayTasks').innerHTML=taskHTML(idx,k);
+  if($('todayStatus'))$('todayStatus').textContent=l.done?'COMPLETED':(l.checks.length?'IN PROGRESS':'NOT STARTED');
+  if($('taskProgress'))$('taskProgress').textContent=`${l.checks.length} of ${todayTotal} completed`;
+  if($('completeBtn')){
+    $('completeBtn').textContent=l.done?'Completed ✓':'Complete day';
+    $('completeBtn').disabled=l.done;
+  }
+
+  // Hydration & Today Wellness Snapshot
+  const ex=getTodayExtra();
+  if($('hydrationLabel'))$('hydrationLabel').textContent=`${ex.water} / 8 GLASSES`;
+  if($('waterGlasses')){
+    $('waterGlasses').innerHTML=Array.from({length:8},(_,i)=>`<button class="glass ${i<ex.water?'filled':''}" onclick="setWater(${i+1})" title="${i+1} glass(es)">💧</button>`).join('');
+  }
+  const tw=wellness[k];
+  if($('todayWellnessBadge')){
+    $('todayWellnessBadge').textContent=tw?`Today: ${tw.sleep??'—'}h sleep · Energy ${tw.energy??'—'}/5 · Soreness ${tw.soreness??'—'}/5`:'Readiness: Not checked in yet today';
+  }
+
+  // Weekly & Streak Stats
+  const w=weekStats(),st=streakStats(),total=Object.values(logs).filter(x=>x.done).length;
+  if($('weekCount'))$('weekCount').textContent=`${w}/7`;
+  if($('weekPercent'))$('weekPercent').textContent=Math.round(w/7*100)+'%';
+  if($('weekBar'))$('weekBar').style.width=(w/7*100)+'%';
+  if($('streakCount'))$('streakCount').textContent=st.streak;
+  if($('historyCount'))$('historyCount').textContent=total;
+
+  // Plan View
+  if($('dayPicker')){
+    $('dayPicker').innerHTML=schedule.map((d,i)=>{
+      const kk=keyForIndex(i),done=logFor(kk).done;
+      return `<button class="day ${i===selected?'selected':''} ${done?'done':''}" onclick="selected=${i};render()"><b>${d.name.slice(0,3)}</b>${new Date(kk+'T12:00:00').getDate()}</button>`;
+    }).join('');
+  }
+  const pk=keyForIndex(selected),pd=schedule[selected],pl=logFor(pk);
+  if($('planDayLabel'))$('planDayLabel').textContent=pd.name.toUpperCase();
+  if($('addDayName'))$('addDayName').textContent=pd.name;
+  if($('planTitle'))$('planTitle').textContent=pd.title;
+  if($('planTag'))$('planTag').textContent=pd.tag;
+  if($('planDesc'))$('planDesc').textContent=pd.desc;
+  if($('planTasks'))$('planTasks').innerHTML=taskHTML(selected,pk);
+  const selTotal=getFullTasks(selected).length;
+  if($('planStatus'))$('planStatus').textContent=pl.done?'Completed ✓':`${pl.checks.length}/${selTotal} checklist items`;
+  if($('exerciseGuide'))$('exerciseGuide').innerHTML=pd.guides.map(g=>`<details><summary>${escapeHtml(g[0])}</summary><p>${escapeHtml(g[1])}</p></details>`).join('');
+
+  // History View
+  if($('histTotal'))$('histTotal').textContent=total;
+  if($('histStreak'))$('histStreak').textContent=st.streak;
+  if($('histBest'))$('histBest').textContent=st.best;
+  if($('histReflectionsCount'))$('histReflectionsCount').textContent=sessions.length;
+
+  const entries=Object.keys(logs).filter(x=>logs[x].done).sort().reverse().slice(0,35);
+  if($('historyList')){
+    $('historyList').innerHTML=entries.length?entries.map(x=>`
+      <div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <div>
+          <strong style="font-size:13px">${new Date(x+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</strong>
+          <div class="small muted">${schedule[(new Date(x+'T12:00:00').getDay()+6)%7].title}</div>
+        </div>
+        <span class="pill">DONE ✓</span>
+      </div>
+    `).join(''):'No completed days yet. Your first logged session will show up here.';
+  }
+
+  const sessionsHtml=sessions.length?sessions.map(s=>`
+    <div class="task">
+      <div style="flex:1">
+        <strong>${escapeHtml(s.date)} · ${escapeHtml(s.type)} ${s.rating?`(${s.rating}/5)`:''} ${s.effort?`· Effort ${s.effort}/10`:''}</strong>
+        <p>${s.win?`<b>Win:</b> ${escapeHtml(s.win)}<br>`:''}${s.improve?`<b>Focus:</b> ${escapeHtml(s.improve)}<br>`:''}${s.notes?`<b>Notes:</b> ${escapeHtml(s.notes)}`:''}</p>
+      </div>
+      <button class="btn secondary sm" onclick="deleteSession(${s.id})">×</button>
+    </div>
+  `).join(''):'No session reflections saved yet.';
+
+  if($('sessionHistory'))$('sessionHistory').innerHTML=sessionsHtml;
+  if($('pracSessionList'))$('pracSessionList').innerHTML=sessionsHtml;
+
+  // Goals & Benchmarks View
+  if($('goalCount'))$('goalCount').textContent=goals.filter(g=>!g.done).length+' ACTIVE';
+  if($('goalList')){
+    $('goalList').innerHTML=goals.length?goals.map((g,i)=>`
+      <div class="goal">
+        <input class="check" type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i},this.checked)">
+        <span style="${g.done?'text-decoration:line-through;color:var(--muted)':''}">${escapeHtml(g.text)}${g.cat?` <span class="tag tag-skill">${escapeHtml(g.cat)}</span>`:''}</span>
+        <button class="btn secondary sm" onclick="deleteGoal(${i})">×</button>
+      </div>
+    `).join(''):'Add a goal to get started.';
+  }
+
+  if($('benchmarkList')){
+    $('benchmarkList').innerHTML=benchmarks.length?benchmarks.map(b=>`
+      <div class="task">
+        <div style="flex:1">
+          <strong>${escapeHtml(b.metric)}: <span style="color:var(--green)">${b.value}</span></strong>
+          <p>${escapeHtml(b.date)}${b.note?' · '+escapeHtml(b.note):''}</p>
+        </div>
+        <button class="btn secondary sm" onclick="deleteBenchmark(${b.id})">×</button>
+      </div>
+    `).join(''):'No benchmarks logged yet. Record your baseline above!';
+  }
+
+  // Consistency Badges
+  const badges=[
+    {icon:'🏒',title:'First Shift',desc:'Log your first completed day',ok:total>=1},
+    {icon:'🔥',title:'3-Day Streak',desc:'Show up 3 days in a row',ok:st.best>=3},
+    {icon:'📅',title:'Full Week (7/7)',desc:'Complete every day in a week',ok:w>=7},
+    {icon:'🧠',title:'Student of the Game',desc:'Save 3 session reflections',ok:sessions.length>=3},
+    {icon:'🥅',title:'Game Ready',desc:'Log your first game performance',ok:games.length>=1},
+    {icon:'🔋',title:'Recovery Pro',desc:'Complete 5 readiness check-ins',ok:Object.keys(wellness).length>=5},
+    {icon:'🎯',title:'Goal Setter',desc:'Create 3 process goals',ok:goals.length>=3},
+    {icon:'🏆',title:'25 Sessions Club',desc:'Log 25 completed training days',ok:total>=25}
+  ];
+  const unlockedCount=badges.filter(b=>b.ok).length;
+  if($('badgeProgressPill'))$('badgeProgressPill').textContent=`${unlockedCount} / ${badges.length} UNLOCKED`;
+  if($('badgeGrid')){
+    $('badgeGrid').innerHTML=badges.map(b=>`
+      <div class="badge-card ${b.ok?'unlocked':''}">
+        <div class="badge-icon">${b.icon}</div>
+        <div class="badge-title">${b.title} ${b.ok?'✓':''}</div>
+        <div class="badge-desc">${b.desc}</div>
+      </div>
+    `).join('');
+  }
+
+  renderMore();
+  renderLibraries();
+}
+
+function renderMore(){
+  setDefaultDates();
+  const goalsTotal=games.reduce((n,g)=>n+(g.goals||0),0);
+  const assistsTotal=games.reduce((n,g)=>n+(g.assists||0),0);
+  const totalPts=goalsTotal+assistsTotal;
+
+  if($('gameCount'))$('gameCount').textContent=games.length+' GAMES';
+  if($('gamesTabCount'))$('gamesTabCount').textContent=games.length;
+  if($('totalGoals'))$('totalGoals').textContent=goalsTotal;
+  if($('totalAssists'))$('totalAssists').textContent=assistsTotal;
+  if($('totalPoints'))$('totalPoints').textContent=totalPts;
+
+  // Practices Hub summary stats
+  if($('pracSessionsCount'))$('pracSessionsCount').textContent=sessions.length;
+  const efforts=sessions.map(s=>s.effort).filter(e=>e!==null&&e!==undefined);
+  const avgEffort=efforts.length?(efforts.reduce((a,b)=>a+b,0)/efforts.length).toFixed(1):'—';
+  if($('pracAvgEffort'))$('pracAvgEffort').textContent=avgEffort;
+  if($('pracSkatesCount'))$('pracSkatesCount').textContent=gearData.skatesSinceSharpen||0;
+  if($('pracDrillsCount'))$('pracDrillsCount').textContent=oniceLibrary.length;
+
+  const gameListHtml=games.length?games.map(g=>`
+    <div class="task">
+      <div style="flex:1">
+        <strong>${escapeHtml(g.date)} · vs ${escapeHtml(g.opponent||'Opponent')}</strong>
+        <p>${escapeHtml(g.result||'Result not entered')} · <b>${g.goals??0}G, ${g.assists??0}A</b>${g.shots!==null?` · ${g.shots} SOG`:''}${g.plusMinus!==null?` · ${g.plusMinus>0?'+':''}${g.plusMinus}`:''}${g.takeaway?' · '+escapeHtml(g.takeaway):''}${g.notes?'<br><i>Notes:</i> '+escapeHtml(g.notes):''}</p>
+      </div>
+      <button class="btn secondary sm" onclick="deleteGame(${g.id})">×</button>
+    </div>
+  `).join(''):'No games logged yet.';
+
+  if($('gameHistory'))$('gameHistory').innerHTML=gameListHtml;
+  if($('historyGamesList'))$('historyGamesList').innerHTML=gameListHtml;
+
+  const dates=Object.keys(wellness).sort().reverse();
+  const wellHtml=dates.length?dates.map(d=>{
+    const w=wellness[d];
+    return `<div class="task"><div><strong>${escapeHtml(d)}</strong><p>Sleep: ${w.sleep??'—'}h · Energy: ${w.energy??'—'}/5 · Mood: ${w.mood??'—'}/5 · Soreness: ${w.soreness??'—'}/5${w.notes?' · '+escapeHtml(w.notes):''}</p></div></div>`;
+  }).join(''):'No check-ins saved yet.';
+
+  if($('wellnessHistory'))$('wellnessHistory').innerHTML=dates.length?'<h3 style="margin-top:16px">Recent check-ins</h3>'+wellHtml:'No check-ins saved yet.';
+  if($('historyWellnessList'))$('historyWellnessList').innerHTML=wellHtml;
+
+  if($('weeklyHistory'))$('weeklyHistory').innerHTML=weeklyReviews.length?weeklyReviews.slice(0,6).map(r=>`
+    <div class="task"><div>
+      <strong>Week of ${escapeHtml(r.date)}</strong>
+      <p>Win: ${escapeHtml(r.win||'—')}<br>Next focus: ${escapeHtml(r.focus||'—')}<br>Coach Q: ${escapeHtml(r.coach||'—')}</p>
+    </div></div>
+  `).join(''):'No weekly reviews yet.';
+
+  // Fueling checklist
+  const ex=getTodayExtra();
+  if($('fuelChecklist'))$('fuelChecklist').innerHTML=defaultFuelChecklist.map((f,i)=>`
+    <label class="task">
+      <input class="check" type="checkbox" ${ex.fuelChecks.includes(i)?'checked':''} onchange="toggleFuelCheck(${i},this.checked)">
+      <span><strong>${escapeHtml(f[0])}</strong><p>${escapeHtml(f[1])}</p></span>
+    </label>
+  `).join('');
+
+  // Gear tracker & Game-Day Bag Checklist
+  if($('skatesCounterPill'))$('skatesCounterPill').textContent=`${gearData.skatesSinceSharpen||0} SKATES SINCE SHARPEN`;
+  if($('lastSharpenDate'))$('lastSharpenDate').value=gearData.lastSharpen||'';
+  if($('hollowSpec'))$('hollowSpec').value=gearData.hollowSpec||'';
+  const bagHtml=defaultGearBag.map((g,i)=>`
+    <label class="task">
+      <input class="check" type="checkbox" ${(gearData.bagChecks||[]).includes(i)?'checked':''} onchange="toggleGearBag(${i},this.checked)">
+      <span><strong>${escapeHtml(g[0])}</strong><p>${escapeHtml(g[1])}</p></span>
+    </label>
+  `).join('');
+  if($('gearBagList'))$('gearBagList').innerHTML=bagHtml;
+  if($('gameDayBagList'))$('gameDayBagList').innerHTML=bagHtml;
+}
+
+// ==================== KEYBOARD & INIT ====================
+if($('goalInput'))$('goalInput').addEventListener('keydown',e=>{if(e.key==='Enter')addGoal()});
+if($('customDescInput'))$('customDescInput').addEventListener('keydown',e=>{if(e.key==='Enter')addCustomTask()});
+if($('quickTodayInput'))$('quickTodayInput').addEventListener('keydown',e=>{if(e.key==='Enter')quickAddToday()});
+
+window.onload=function(){
+  render();
+};
+render();
+</script>
+</body>
+</html>
